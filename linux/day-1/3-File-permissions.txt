@@ -1,0 +1,22 @@
+Permissions & Execution
+
+Every file has read (r), write (w), and execute (x) permissions for:
+
+User (u)
+
+Group (g)
+
+Others (o)
+
+ls -l
+-rwxr--r--  1 subhash  subhash  42  Oct  7 10:20  hello.sh
+
+rwx → user has read, write, execute
+
+r-- → group can read
+
+r-- → others can read
+
+
+chmod 755 file1.txt
+ls -l

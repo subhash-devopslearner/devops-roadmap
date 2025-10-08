@@ -1,0 +1,9 @@
+| Path    | Purpose                                 |
+| ------- | --------------------------------------- |
+| `/`     | Root directory (everything starts here) |
+| `/home` | Home directories of users               |
+| `/etc`  | Configuration files                     |
+| `/var`  | Logs, variable data                     |
+| `/usr`  | Applications and libraries              |
+| `/tmp`  | Temporary files                         |
+

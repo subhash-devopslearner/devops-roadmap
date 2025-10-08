@@ -1,0 +1,15 @@
+| Command             | What it does                       |
+| ------------------- | ---------------------------------- |
+| `pwd`               | Print current working directory    |
+| `ls`                | List files and folders             |
+| `cd <dir>`          | Change directory                   |
+| `mkdir <dir>`       | Create a directory                 |
+| `rmdir <dir>`       | Remove a directory (only if empty) |
+| `touch <file>`      | Create an empty file               |
+| `cp <src> <dest>`   | Copy file                          |
+| `mv <src> <dest>`   | Move or rename file                |
+| `rm <file>`         | Delete file                        |
+| `cat <file>`        | Display file contents              |
+| `less <file>`       | Scroll through file                |
+| `head -n 10 <file>` | Show first 10 lines                |
+| `tail -n 10 <file>` | Show last 10 lines                 |
