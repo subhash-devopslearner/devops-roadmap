@@ -1,0 +1,7 @@
+Command Substitution
+------------------------------------------------------------------------------
+
+You can capture the output of a command inside a variable.
+
+Example:
+

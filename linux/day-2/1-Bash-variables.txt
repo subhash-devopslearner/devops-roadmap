@@ -1,0 +1,47 @@
+Bash Variables
+--------------
+
+Variables in Bash don’t need data types — everything is a string.
+
+No spaces around =.
+
+Example:
+
+name="Subhash"
+echo "Hello $name"
+
+You must use $ to access the variable.
+-----------------------------------------------------------------
+
+Modifying Variables
+-------------------
+
+greeting="Hello"
+greeting="$greeting, DevOps World!"
+echo $greeting
+-----------------------------------
+Hello, DevOps World!
+
+-----------------------------------------------------------------
+
+System Variables
+----------------
+
+Bash provides some built-ins:
+
+| Variable    | Description               |
+| ----------- | ------------------------- |
+| `$USER`     | Current username          |
+| `$HOME`     | Home directory            |
+| `$PWD`      | Current working directory |
+| `$HOSTNAME` | System hostname           |
+| `$SHELL`    | Current shell             |
+
+Example:
+
+echo "You are logged in as $USER"
+echo "Your home directory: $HOME"
+
+
+
+

@@ -1,0 +1,9 @@
+Printing with echo
+--------------------------------------------------------------------------------
+
+| Usage           | Example                          |
+| --------------- | -------------------------------- |
+| Simple text     | `echo "Hello DevOps"`            |
+| With variables  | `echo "Current directory: $PWD"` |
+| New line (`\n`) | `echo -e "Line1\nLine2"`         |
+| Without newline | `echo -n "Loading..."`           |
