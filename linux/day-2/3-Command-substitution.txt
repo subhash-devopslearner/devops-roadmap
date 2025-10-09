@@ -5,3 +5,9 @@ You can capture the output of a command inside a variable.
 
 Example:
 
+today=$(date)
+echo "Today is $today"
+
+current_dir=$(pwd)
+echo "You are in $current_dir"
+
