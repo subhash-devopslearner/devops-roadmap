@@ -1,0 +1,118 @@
+If Statement in Bash
+
+Basic Syntax
+if [ condition ]; then
+  # commands if true
+fi
+
+Example
+
+num=10
+if [ $num -gt 5 ]; then
+  echo "Number is greater than 5"
+fi
+
+Notes
+
+[ condition ] is a test command.
+
+Spaces around brackets are mandatory.
+
+You can also use the modern form:
+
+if [[ condition ]]; then
+
+
+[[ ]] is safer for strings and pattern matching.
+
+Comparison Operators
+
+Numeric Comparisons
+
+-eq	equal
+-ne	not equal
+-gt	greater than
+-lt	less than
+-ge	greater or equal
+-le	less or equal
+
+Example:
+
+a=8
+b=10
+if [ $a -lt $b ]; then
+  echo "$a is smaller"
+fi
+
+String Comparisons
+
+=	equal
+!=	not equal
+-z string	true if string is empty
+-n string	true if string is not empty
+
+Example:
+
+name="Shreyas"
+if [ -n "$name" ]; then
+  echo "Hello, $name"
+else
+  echo "Name not provided"
+fi
+
+File Comparisons
+
+-e file	exists
+-f file	regular file
+-d file	directory
+-r file	readable
+-w file	writable
+-x file	executable
+
+Example:
+
+file="/etc/passwd"
+if [ -f "$file" ]; then
+  echo "$file exists!"
+else
+  echo "$file not found!"
+fi
+
+if-else and elif Chain
+
+read -p "Enter marks: " marks
+
+if [ $marks -ge 90 ]; then
+  echo "Grade: A"
+elif [ $marks -ge 75 ]; then
+  echo "Grade: B"
+elif [ $marks -ge 50 ]; then
+  echo "Grade: C"
+else
+  echo "Fail"
+fi
+
+Combining Conditions
+
+Use AND (&&) and OR (||):
+
+age=20
+country="India"
+
+if [ $age -ge 18 ] && [ "$country" = "India" ]; then
+  echo "You can vote in India"
+fi
+
+
+OR example:
+
+if [ "$name" = "Shreyas" ] || [ "$name" = "Subhash" ]; then
+  echo "Welcome admin!"
+fi
+
+
+Modern (recommended) style:
+
+if [[ $age -ge 18 && $country == "India" ]]; then
+  echo "Welcome admin!"
+fi

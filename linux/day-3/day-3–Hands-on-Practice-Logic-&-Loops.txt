@@ -1,0 +1,177 @@
+Task 1 — File Existence Check
+
+    Write a Bash script named check_file.sh that:
+
+    Asks the user for a file path.
+
+    Checks:
+
+    If it exists → print "File exists!"
+
+    If it’s a directory → print "That’s a directory, not a file!"
+
+    Otherwise → print "File does not exist!"
+
+    Hint: use -f, -d, and -e.
+
+    _______________________________________________________________
+    #!/bin/bash
+    read -p "Enter file/folder path: " fpath
+
+    if [ -z "$fpath" ]; then
+    echo "❌ No path provided!"
+    elif [ -f "$fpath" ]; then
+    echo "✅ File exists"
+    elif [ -d "$fpath" ]; then
+    echo "📁 That’s a directory, not a file!"
+    else
+    echo "🚫 File does not exist!"
+    fi
+    _______________________________________________________________
+
+
+Task 2 — Number Comparison
+
+    Create a script compare.sh:
+
+    Ask the user for two numbers.
+
+    Compare them using if, elif, and else:
+
+    Print "First number is greater"
+
+    Print "Second number is greater"
+
+    Or "Both are equal"
+
+    Hint: Use -gt, -lt, and -eq.
+
+    _______________________________________________________________
+    #!/bin/bash
+    read -p "Enter first number: " num1
+    read -p "Enter second number: " num2
+
+    if [ -z "$num1" ] || [ -z "$num2" ]; then
+    echo "❌ Both numbers required"
+    elif [ "$num1" -gt "$num2" ]; then
+    echo "First number is greater"
+    elif [ "$num1" -lt "$num2" ]; then
+    echo "Second number is greater"
+    else
+    echo "Both are equal"
+    fi
+    _______________________________________________________________
+
+
+Task 3 — Even or Odd (Loop + Condition)
+
+    Create a script evenodd.sh:
+
+    Use a loop from 1 to 10.
+
+    For each number, print whether it’s even or odd.
+
+    Hint: Use $((n % 2)) inside a for loop.
+
+    Example Output:
+
+    1 is odd
+    2 is even
+    3 is odd
+    ...
+
+    _______________________________________________________________
+    #!/bin/bash
+    for ((i=1; i<=10; i++))
+    do
+    if (( i % 2 == 0 )); then
+        echo "$i is even"
+    else
+        echo "$i is odd"
+    fi
+    done
+    _______________________________________________________________
+
+Task 4 — Directory Cleanup Simulation
+
+    Create a script clean_temp.sh that:
+
+    Creates a temp/ folder with 5 dummy files.
+
+    Uses a loop to delete only .log files.
+
+    Prints which files are deleted and which are skipped.
+
+    Hint: Use for file in temp/*; do ... done
+
+    _______________________________________________________________
+    #!/bin/bash
+    mkdir -p temp
+    touch temp/file1.txt temp/file2.log temp/file3.log temp/file4.txt temp/file5.log
+
+    for file in temp/*
+    do
+    if [[ "$file" == *.log ]]; then
+        echo "Deleting $file"
+        rm "$file"
+    else
+        echo "Skipping $file"
+    fi
+    done
+    _______________________________________________________________
+
+Task 5 — DevOps Tool Menu
+
+    Write a script devops_menu.sh:
+
+    Display options:
+
+    1. Install Docker
+    2. Install Git
+    3. Install Ansible
+    4. Exit
+
+
+    Ask for user input.
+
+    Use a case or if-elif structure to print what would be installed.
+    (No need to really install — just echo messages.)
+
+    Example:
+
+    Enter your choice: 2
+    Installing Git...
+
+    _______________________________________________________________
+    #!/bin/bash
+    echo "==============================="
+    echo "   DevOps Tool Installer Menu  "
+    echo "==============================="
+    echo "1. Install Docker"
+    echo "2. Install Git"
+    echo "3. Install Ansible"
+    echo "4. Exit"
+    echo "==============================="
+
+    read -p "Enter your choice (1-4): " task
+
+    case "$task" in
+    1) echo "🔧 Installing Docker..." ;;
+    2) echo "🔧 Installing Git..." ;;
+    3) echo "🔧 Installing Ansible..." ;;
+    4) echo "👋 Exiting. Goodbye!" ;;
+    *) echo "❌ Invalid choice. Please select between 1 and 4." ;;
+    esac
+
+    _______________________________________________________________
+
+Bonus Task: Write a script that:
+
+    Loops through /etc and counts how many files end with .conf.
+
+    Prints the total count.
+    Use:
+
+    find /etc -type f -name "*.conf" | wc -l
+
+    but try to do it manually using a for loop for practice.

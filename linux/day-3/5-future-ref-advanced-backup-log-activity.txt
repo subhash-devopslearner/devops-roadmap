@@ -1,0 +1,593 @@
+✅ Final improved script
+#!/bin/bash
+
+# Create test files if argument is 'createfiles'
+if [[ "$1" == createfiles ]]; then
+  mkdir -p temp
+  touch temp/apache.log temp/man.txt temp/passwd temp/resolv.conf temp/squid.log
+  ls temp
+  exit 0
+fi
+
+LOG_DIR="temp"
+DAYS=1
+SECONDS_IN_DAY=$((DAYS * 86400))
+current_time=$(date +%s)
+
+for file in "$LOG_DIR"/*; do
+  if [[ "$file" == *.log ]]; then
+    file_time=$(stat --format=%Z "$file")
+    age=$((current_time - file_time))
+    if [ $age -gt $SECONDS_IN_DAY ]; then
+      echo "$file is older than $DAYS day, deleting..."
+      rm "$file"
+    else
+      echo "$file is recent, skipping."
+    fi
+  fi
+done
+
+✅ Run and test
+chmod +x cleanup.sh
+./cleanup.sh createfiles    # Create sample files
+./cleanup.sh                # Run cleanup logic
+
+
+Would you like me to take this script to the next level — by turning it into a parameterized cleanup utility where you can pass:
+
+./cleanup.sh /path/to/logs 2
+
+
+→ cleans .log files older than 2 days?
+
+You said:
+yes
+ChatGPT said:
+
+Perfect 😎
+Let’s now upgrade your cleanup script into a professional parameterized utility — the kind you’d actually use as a DevOps engineer for log cleanup automation.
+
+🧩 Goal
+
+Make the script accept:
+
+./cleanup.sh /path/to/logs 2
+
+
+Where:
+
+First argument = path (e.g., /var/logs or temp)
+
+Second argument = number of days old (e.g., 2)
+
+Then the script will:
+
+Verify the directory exists.
+
+Scan for .log files.
+
+Delete only those older than N days.
+
+Show what’s deleted vs. skipped.
+
+🧠 Final Script: cleanup.sh
+#!/bin/bash
+
+# Usage example:
+# ./cleanup.sh /path/to/directory 2
+
+# 1️⃣ Input validation
+LOG_DIR="$1"
+DAYS="$2"
+
+if [ -z "$LOG_DIR" ] || [ -z "$DAYS" ]; then
+  echo "Usage: $0 <directory> <days>"
+  echo "Example: $0 /var/logs 3"
+  exit 1
+fi
+
+if [ ! -d "$LOG_DIR" ]; then
+  echo "Error: Directory '$LOG_DIR' not found!"
+  exit 1
+fi
+
+# 2️⃣ Convert days → seconds
+SECONDS_IN_DAY=$((DAYS * 86400))
+current_time=$(date +%s)
+
+echo "🧹 Cleaning .log files older than $DAYS day(s) in '$LOG_DIR'..."
+echo "------------------------------------------------------------"
+
+# 3️⃣ Process each .log file
+found=false
+for file in "$LOG_DIR"/*.log; do
+  [ -e "$file" ] || continue  # skip if no .log files exist
+
+  found=true
+  file_time=$(stat --format=%Y "$file")
+  age=$((current_time - file_time))
+
+  if [ "$age" -gt "$SECONDS_IN_DAY" ]; then
+    echo "🗑️  $file → deleted (older than $DAYS day)"
+    rm "$file"
+  else
+    echo "✅ $file → kept (recent)"
+  fi
+done
+
+# 4️⃣ No logs found case
+if [ "$found" = false ]; then
+  echo "No .log files found in '$LOG_DIR'."
+fi
+
+echo "------------------------------------------------------------"
+echo "Cleanup complete ✅"
+
+⚙️ Make it executable
+chmod +x cleanup.sh
+
+🧪 Test Run
+mkdir -p temp
+touch temp/app.log temp/db.log temp/web.log
+sleep 2
+./cleanup.sh temp 0
+
+
+Then manually make one file older:
+
+touch -d "2 days ago" temp/app.log
+./cleanup.sh temp 1
+
+
+✅ You’ll see app.log deleted, others kept.
+
+🔥 Bonus Upgrade (Optional)
+
+We can easily add:
+
+--dry-run flag (to preview without deleting)
+
+File extension argument (clean .txt or .bak)
+
+Logging of deleted files to a cleanup report
+
+Would you like me to add those bonus upgrades next (dry-run + extension + log report)?
+
+You said:
+yes
+ChatGPT said:
+
+Excellent 😎 Shreyas — now we’ll take your cleanup script from good to DevOps-grade.
+These upgrades are the kind of practical touches you’d add when automating log rotation or cleanup jobs via cron, Ansible, or Jenkins.
+
+⚡ Upgraded Script: cleanup.sh (Pro Edition)
+✅ Features added:
+
+--dry-run → preview deletions, no file removed
+
+--ext → choose file type (default .log)
+
+--report → save actions to a log file
+
+#!/bin/bash
+# --------------------------------------------
+# DevOps Log Cleanup Utility v2.0
+# --------------------------------------------
+# Usage:
+#   ./cleanup.sh <directory> <days> [--ext .log] [--dry-run] [--report cleanup_report.txt]
+#
+# Examples:
+#   ./cleanup.sh /var/logs 2
+#   ./cleanup.sh temp 1 --ext .txt
+#   ./cleanup.sh temp 3 --dry-run --report deleted_files.txt
+# --------------------------------------------
+
+# Default values
+EXT=".log"
+DRY_RUN=false
+REPORT_FILE=""
+
+# ---- Parse Arguments ----
+LOG_DIR="$1"
+DAYS="$2"
+shift 2
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --ext)
+      EXT="$2"
+      shift 2
+      ;;
+    --dry-run)
+      DRY_RUN=true
+      shift
+      ;;
+    --report)
+      REPORT_FILE="$2"
+      shift 2
+      ;;
+    *)
+      echo "Unknown option: $1"
+      echo "Usage: $0 <directory> <days> [--ext .log] [--dry-run] [--report file]"
+      exit 1
+      ;;
+  esac
+done
+
+# ---- Input Validation ----
+if [ -z "$LOG_DIR" ] || [ -z "$DAYS" ]; then
+  echo "Usage: $0 <directory> <days> [--ext .log] [--dry-run] [--report file]"
+  exit 1
+fi
+
+if [ ! -d "$LOG_DIR" ]; then
+  echo "Error: Directory '$LOG_DIR' not found!"
+  exit 1
+fi
+
+# ---- Prepare variables ----
+SECONDS_IN_DAY=$((DAYS * 86400))
+current_time=$(date +%s)
+deleted_count=0
+kept_count=0
+
+echo "🧹 Scanning '$LOG_DIR' for *$EXT files older than $DAYS day(s)..."
+echo "------------------------------------------------------------"
+
+# ---- Start report (if enabled) ----
+if [ -n "$REPORT_FILE" ]; then
+  echo "Cleanup Report - $(date)" > "$REPORT_FILE"
+  echo "Directory: $LOG_DIR" >> "$REPORT_FILE"
+  echo "Days: $DAYS, Extension: $EXT" >> "$REPORT_FILE"
+  echo "------------------------------------------------------------" >> "$REPORT_FILE"
+fi
+
+# ---- Process each file ----
+found=false
+for file in "$LOG_DIR"/*"$EXT"; do
+  [ -e "$file" ] || continue
+  found=true
+
+  file_time=$(stat --format=%Y "$file")
+  age=$((current_time - file_time))
+
+  if [ "$age" -gt "$SECONDS_IN_DAY" ]; then
+    echo "🗑️  $file → older than $DAYS day(s)"
+
+    if [ "$DRY_RUN" = true ]; then
+      echo "(Dry run: file NOT deleted)"
+    else
+      rm "$file"
+      echo "Deleted ✅"
+      ((deleted_count++))
+    fi
+
+    [ -n "$REPORT_FILE" ] && echo "Deleted: $file" >> "$REPORT_FILE"
+
+  else
+    echo "✅ $file → kept (recent)"
+    ((kept_count++))
+  fi
+done
+
+if [ "$found" = false ]; then
+  echo "No *$EXT files found in '$LOG_DIR'."
+fi
+
+echo "------------------------------------------------------------"
+echo "Summary: Deleted $deleted_count | Kept $kept_count"
+
+if [ -n "$REPORT_FILE" ]; then
+  echo "Report saved to: $REPORT_FILE"
+fi
+
+echo "Cleanup complete ✅"
+
+⚙️ Make it executable
+chmod +x cleanup.sh
+
+🧪 Test it out
+mkdir -p temp
+touch temp/app.log temp/error.log temp/readme.txt
+touch -d "3 days ago" temp/app.log temp/error.log
+
+# Dry run example
+./cleanup.sh temp 2 --dry-run
+
+# Real cleanup + report
+./cleanup.sh temp 2 --ext .log --report cleanup_report.txt
+
+🧠 Concepts Learned Here:
+
+Argument parsing with case
+
+Handling optional flags (--dry-run)
+
+Writing logs dynamically
+
+File aging based on modification time
+
+Defensive scripting ([ -e "$file" ] || continue)
+
+Would you like me to take this script one step further — by turning it into a cron-ready cleanup job that runs daily and logs automatically (like a real DevOps scheduled task)?
+
+You said:
+yes
+ChatGPT said:
+
+Awesome 😎 Shreyas — you’re officially entering DevOps automation territory now!
+
+We’ll now take your cleanup.sh and make it behave like a production-grade cron job — the kind that runs daily, keeps activity logs, and automatically cleans up old log files from /var/log, temp, or any app directory.
+
+🧰 Objective
+
+Make your cleanup script run automatically:
+
+Every night at 2 AM
+
+Logs its actions in /var/log/cleanup_reports/cleanup-YYYYMMDD.log
+
+Cleans .log files older than 7 days (by default)
+
+⚡ Step 1 — Create a dedicated log folder
+sudo mkdir -p /var/log/cleanup_reports
+sudo chmod 777 /var/log/cleanup_reports
+
+
+This folder will store daily cleanup reports.
+
+⚙️ Step 2 — Modify the script for cron use
+
+Let’s name it cleanup_cron.sh.
+
+#!/bin/bash
+# --------------------------------------------
+# Daily Log Cleanup - Cron Ready Script
+# --------------------------------------------
+
+# Configurable defaults
+LOG_DIR="/home/ladmin/temp"       # Change to your logs folder
+DAYS=7                            # Files older than these days will be deleted
+EXT=".log"                        # File type
+REPORT_DIR="/var/log/cleanup_reports"
+DATESTAMP=$(date +"%Y%m%d")
+REPORT_FILE="$REPORT_DIR/cleanup-$DATESTAMP.log"
+
+# Ensure report directory exists
+mkdir -p "$REPORT_DIR"
+
+# Logging start time
+echo "------------------------------------------------------------" >> "$REPORT_FILE"
+echo "🧹 Log Cleanup Job Started: $(date)" >> "$REPORT_FILE"
+echo "Scanning: $LOG_DIR | Days: $DAYS | Ext: $EXT" >> "$REPORT_FILE"
+echo "------------------------------------------------------------" >> "$REPORT_FILE"
+
+# Time calculation
+SECONDS_IN_DAY=$((DAYS * 86400))
+current_time=$(date +%s)
+deleted_count=0
+kept_count=0
+
+# File cleanup logic
+for file in "$LOG_DIR"/*"$EXT"; do
+  [ -e "$file" ] || continue
+
+  file_time=$(stat --format=%Y "$file")
+  age=$((current_time - file_time))
+
+  if [ "$age" -gt "$SECONDS_IN_DAY" ]; then
+    echo "🗑️ Deleted: $file" >> "$REPORT_FILE"
+    rm "$file"
+    ((deleted_count++))
+  else
+    echo "✅ Kept: $file (recent)" >> "$REPORT_FILE"
+    ((kept_count++))
+  fi
+done
+
+echo "------------------------------------------------------------" >> "$REPORT_FILE"
+echo "Deleted: $deleted_count | Kept: $kept_count" >> "$REPORT_FILE"
+echo "Completed at: $(date)" >> "$REPORT_FILE"
+echo "------------------------------------------------------------" >> "$REPORT_FILE"
+echo "" >> "$REPORT_FILE"
+
+✅ Step 3 — Make it executable
+chmod +x cleanup_cron.sh
+
+🕑 Step 4 — Add to Crontab
+
+Open your user crontab:
+
+crontab -e
+
+
+Add this line:
+
+0 2 * * * /home/ladmin/cleanup_cron.sh >/dev/null 2>&1
+
+💡 Meaning:
+
+0 2 * * * → Run at 2:00 AM daily
+
+Output is redirected to /dev/null (we already have our own log file)
+
+🧪 Step 5 — Test the cron manually
+./cleanup_cron.sh
+cat /var/log/cleanup_reports/cleanup-$(date +%Y%m%d).log
+
+
+You’ll see the summary like:
+
+🧹 Log Cleanup Job Started: Tue Oct 07 02:00:02 IST 2025
+Scanning: /home/ladmin/temp | Days: 7 | Ext: .log
+------------------------------------------------------------
+🗑️ Deleted: /home/ladmin/temp/app.log
+✅ Kept: /home/ladmin/temp/recent.log (recent)
+------------------------------------------------------------
+Deleted: 1 | Kept: 1
+Completed at: Tue Oct 07 02:00:02 IST 2025
+------------------------------------------------------------
+
+🧠 Bonus Ideas
+
+Later, you can easily extend it for:
+
+Multiple directories (loop through a list)
+
+Email alerts (mail -s "Cleanup Report" you@example.com < $REPORT_FILE)
+
+Integrate with Ansible/Jenkins jobs
+
+Auto-archive deleted logs before removing
+
+Would you like me to show you how to run and monitor this script via Jenkins next — so you can track cleanup reports in Jenkins UI just like a production DevOps job?
+
+You said:
+yes
+ChatGPT said:
+
+Excellent 🔥 Shreyas — now we’ll level up your cleanup automation by integrating it with Jenkins.
+
+This is exactly how DevOps teams manage periodic maintenance tasks (like log cleanup, backups, artifact purges, etc.) — with Jenkins jobs that monitor, schedule, and report everything visually.
+
+🎯 Goal
+
+Turn your cleanup_cron.sh into a Jenkins-managed automation instead of a local cron job.
+
+You’ll learn how to:
+
+Run it as a Jenkins freestyle or pipeline job
+
+Store logs as Jenkins build artifacts
+
+Schedule it periodically using Jenkins (no system cron)
+
+Get email notifications (optional setup)
+
+🧩 Step 1 — Move your script to Jenkins-accessible location
+
+Let’s store the script inside your Jenkins workspace.
+
+sudo mkdir -p /var/lib/jenkins/scripts
+sudo cp /home/ladmin/cleanup_cron.sh /var/lib/jenkins/scripts/
+sudo chmod +x /var/lib/jenkins/scripts/cleanup_cron.sh
+sudo chown jenkins:jenkins /var/lib/jenkins/scripts/cleanup_cron.sh
+
+
+✅ Jenkins now has permission to run it.
+
+⚙️ Step 2 — Create a Freestyle Jenkins Job
+
+Open Jenkins → New Item
+
+Choose Freestyle project → name it Daily Log Cleanup
+
+In the Build Triggers section:
+
+Tick “Build periodically”
+
+Set schedule:
+
+H 2 * * *
+
+
+➤ Runs every day around 2 AM (random minute offset for load balance)
+
+In the Build section:
+
+Choose Execute shell
+
+Add:
+
+/var/lib/jenkins/scripts/cleanup_cron.sh
+
+📂 Step 3 — Keep logs inside Jenkins workspace
+
+Modify your script to store report logs inside Jenkins’s own workspace:
+
+Change this line:
+
+REPORT_DIR="/var/log/cleanup_reports"
+
+
+To:
+
+REPORT_DIR="$WORKSPACE/reports"
+
+
+Jenkins automatically sets $WORKSPACE to a folder like:
+
+/var/lib/jenkins/workspace/Daily Log Cleanup
+
+
+This ensures all cleanup logs stay with Jenkins builds.
+
+🧪 Step 4 — Run and Verify
+
+Click “Build Now” in Jenkins.
+
+Go to Build Console Output → You’ll see your script logs in real time.
+
+After success → check Workspace > reports/ to see generated files:
+
+cleanup-20251007.log
+
+📊 Step 5 — (Optional) Archive reports as build artifacts
+
+Go to:
+Post-build Actions → Archive the artifacts →
+Enter:
+
+reports/*.log
+
+
+✅ Jenkins will store and display old cleanup reports per build.
+
+📧 Step 6 — (Optional) Add Email Notifications
+
+If your Jenkins is configured with SMTP:
+
+Post-build Actions → E-mail Notification
+
+Recipients: your email
+
+Triggers: “Always” or “On Failure”
+
+Now you’ll receive the cleanup summary every night automatically.
+
+💡 Optional — Convert to Jenkinsfile (Pipeline version)
+
+If you prefer a modern pipeline approach (for Git integration), here’s a simple Jenkinsfile:
+
+pipeline {
+    agent any
+    triggers {
+        cron('H 2 * * *')
+    }
+    stages {
+        stage('Cleanup Logs') {
+            steps {
+                sh '''
+                mkdir -p reports
+                bash scripts/cleanup_cron.sh
+                '''
+            }
+        }
+    }
+    post {
+        always {
+            archiveArtifacts artifacts: 'reports/*.log', fingerprint: true
+        }
+    }
+}
+
+
+Then commit this Jenkinsfile in your repo and create a Pipeline Job.
+
+✅ Summary
+Feature	Cron Job	Jenkins Job
+Scheduling	System-based	Jenkins GUI
+Log Reports	Local files	Workspace artifacts
+Notifications	Manual setup	Email + Slack + UI
+Monitoring	CLI only	Jenkins dashboard
+Scalability	Local system	Centralized automation

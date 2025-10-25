@@ -1,0 +1,13 @@
+name=Shreyas
+echo "Hello $name"    # double quotes → variables expand
+echo 'Hello $name'    # single quotes → variables do NOT expand
+
+Rule:
+Use "double quotes" when you want variable expansion,
+use 'single quotes' when you want literal text.
+
+Try:
+
+tool="Docker"
+echo "I am learning $tool today"
+echo 'I am learning $tool today'

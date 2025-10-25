@@ -1,0 +1,33 @@
+Command-Line Arguments
+
+When you run a script:
+
+./myscript.sh arg1 arg2 arg3
+
+You can access them inside your script as:
+
+Variable	Meaning
+$0	Script name
+$1, $2, ...	Positional arguments
+$#	Number of arguments
+$@	All arguments
+
+Example:
+
+#!/bin/bash
+echo "Script name: $0"
+echo "First argument: $1"
+echo "Second argument: $2"
+echo "Total args: $#"
+echo "All args: $@"
+
+Run:
+
+chmod +x command-line-arguments.sh
+./command-line-arguments.sh Docker Kubernetes Linux
+
+Script name: ./command-line-arguments.sh
+First argument: Docker
+Second argument: Kubernetes
+Total args: 3
+All args: Docker Kubernetes Linux

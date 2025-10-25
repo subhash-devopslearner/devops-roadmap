@@ -1,0 +1,75 @@
+Day 1 -
+
+1. What command shows your current working directory?
+
+    pwd
+
+2. Write the command to create a folder named projects and then move into it.
+
+    mkdir projects && cd projects
+
+3. Which command lists all files including hidden ones?
+
+    ls -la
+
+4. Create an empty file named report.txt, then copy it to a sub-folder named backup/.
+
+    touch report.txt && mv report.txt backup/
+
+5. You have a file script.sh that won’t run because of permission issues.
+   Write the command to make it executable and then run it.
+
+   chmod +x script.sh && ./script.sh
+
+6. If you want to remove a folder named tempdata and everything inside it, which command do you use?
+
+    rm -r tempdata
+
+7. Explain the meaning of the permission string below (each part):  -rwxr-xr--
+
+    - = file, rwx (owner), r-x (group), r-- (others)
+
+Day 2 -
+
+1. Create a variable named tool and assign it the value "Ansible".
+   Then print: My favorite DevOps tool is Ansible
+
+   tool="Ansible"; echo "My favorite DevOps tool is $tool"
+
+2. Write a command to read user input into a variable named username and then display a greeting:
+   Hello, <username>! Welcome to DevOps!
+
+   read username; echo "Hello, $username! Welcome to DevOps!"
+
+3. Store today’s date in a variable today using command substitution, and print it as:
+   Today's date is: <date>
+
+   echo "Today's date is: $(date)"
+
+4. If a variable name is empty, how would you check that condition and print "Name not provided"?
+
+    bash if [ -z "$name" ]; then echo "Name not provided"; fi
+
+5. Write a complete script userinfo.sh that:
+
+    Asks the user for their name and favorite language
+
+    Displays both along with the current working directory and system time
+
+    Sample output:
+
+    Enter your name: Shreyas
+    Enter your favorite language: Python
+    Hello Shreyas! You love Python.
+    You are in /home/shreyas/devops-scripts
+    Current time: Tue Oct 7 19:10:03 IST 2025
+
+    #!/bin/bash
+
+    read -p "Enter your name: " name
+    read -p "enter your favorite language: " fav_lang
+
+    echo "Hello $name! You love $fav_lang."
+    echo "You are in $(pwd)"
+    echo "Current time: $(date)"
+    

@@ -1,0 +1,75 @@
+Loops in Bash
+
+For Loop (List-based)
+
+for tool in Git Docker Jenkins Terraform
+do
+  echo "Learning $tool"
+done
+
+For Loop (Range)
+
+for i in {1..5}
+do
+  echo "Count: $i"
+done
+
+While Loop
+
+count=1
+while [ $count -le 5 ]
+do
+  echo "Iteration: $count"
+  ((count++))
+done
+
+Until Loop
+
+Runs until condition becomes true.
+
+count=1
+until [ $count -gt 5 ]
+do
+  echo "Count is $count"
+  ((count++))
+done
+
+Loop Control Keywords
+
+break	    Exit loop early
+continue	Skip current iteration
+
+Example:
+
+for num in {1..5}
+do
+  if [ $num -eq 3 ]; then
+    continue
+  fi
+  echo "Number: $num"
+done
+
+Nested Loops Example (Practical)
+
+for user in alice bob charlie
+do
+  for tool in git docker
+  do
+    echo "Setting up $tool for $user..."
+  done
+done
+
+Real DevOps Example: Log Cleanup Script
+
+#!/bin/bash
+# cleanup_logs.sh
+LOG_DIR="/var/log"
+DAYS=7
+
+if [ -d "$LOG_DIR" ]; then
+  echo "Deleting logs older than $DAYS days from $LOG_DIR..."
+  sudo find "$LOG_DIR" -type f -mtime +$DAYS -exec rm -f {} \;
+  echo "Cleanup complete!"
+else
+  echo "Directory $LOG_DIR not found!"
+fi
